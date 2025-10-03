@@ -95,12 +95,12 @@
             </div>
 
             <div class="grid grid-cols-2 gap-3">
-                <button id="iniciarSorteoBtn" class="bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Iniciar Sorteo</button>
-                <button id="abrirExistenteBtn" class="bg-slate-600 text-white py-3 px-4 rounded-lg hover:bg-slate-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Abrir Existente</button>
+                <button id="iniciarSorteoBtn" class="col-span-2 bg-blue-600 text-white py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Iniciar Sorteo</button>
+                <button id="abrirCerradoBtn" class="bg-orange-500 text-white py-3 px-4 rounded-lg hover:bg-orange-600 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Abrir Cerrado</button>
                 <button id="oneTwoBtn" class="bg-pink-600 text-white py-3 px-4 rounded-lg hover:bg-pink-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105 font-bold">One Two</button>
-                <button id="cobroBtn" class="bg-amber-500 text-white py-3 px-4 rounded-lg hover:bg-amber-600 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Cuenta por Cobrar</button>
+                <button id="cobroBtn" class="col-span-2 bg-amber-500 text-white py-3 px-4 rounded-lg hover:bg-amber-600 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Cuenta por Cobrar</button>
             </div>
-             <button id="cerrarAppBtn" class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105">Cerrar Aplicación</button>
+             <button id="cerrarAppBtn" class="w-full bg-red-600 text-white py-3 px-4 rounded-lg hover:bg-red-700 transition duration-300 shadow-md hover:shadow-lg hover:scale-105 mt-3">Cerrar Aplicación</button>
         </div>
         
         <!-- SECCIÓN ONE TWO -->
@@ -130,11 +130,11 @@
             <button id="backToMainFromOneTwoBtn" class="w-full mt-4 bg-slate-600 text-white py-2 px-4 rounded-lg hover:bg-slate-700 transition shadow">Regresar</button>
         </div>
 
-        <!-- Historial de Sorteos Normales -->
-        <div id="historial-sorteos-container" class="screen hidden mt-6">
-            <h2 class="text-2xl font-bold mb-4 text-center text-slate-800">Abrir Sorteo Existente</h2>
-            <div id="historial-lista" class="space-y-3"></div>
-            <button id="backToMainFromHistorialBtn" class="w-full mt-4 bg-slate-600 text-white py-2 px-4 rounded-lg hover:bg-slate-700 transition shadow">Volver</button>
+        <!-- Historial de Sorteos Cerrados -->
+        <div id="historial-cerrados-container" class="screen hidden mt-6">
+            <h2 class="text-2xl font-bold mb-4 text-center text-slate-800">Reabrir Sorteo Cerrado</h2>
+            <div id="historial-cerrados-lista" class="space-y-3"></div>
+            <button id="backToMainFromCerradosBtn" class="w-full mt-4 bg-slate-600 text-white py-2 px-4 rounded-lg hover:bg-slate-700 transition shadow">Volver</button>
         </div>
 
         <!-- Sección de Clientes -->
@@ -224,7 +224,7 @@
         document.addEventListener('DOMContentLoaded', () => {
             // --- Elementos de UI ---
             const mainScreen = document.getElementById('main-screen');
-            const historialSorteosContainer = document.getElementById('historial-sorteos-container');
+            const historialCerradosContainer = document.getElementById('historial-cerrados-container');
             const cobroContainer = document.getElementById('cobro-container');
             const clienteSelectContainer = document.getElementById('cliente-select-container');
             const apuestaFormContainer = document.getElementById('apuesta-form-container');
@@ -236,7 +236,7 @@
 
             // --- Botones ---
             const iniciarSorteoBtn = document.getElementById('iniciarSorteoBtn');
-            const abrirExistenteBtn = document.getElementById('abrirExistenteBtn');
+            const abrirCerradoBtn = document.getElementById('abrirCerradoBtn');
             const cobroBtn = document.getElementById('cobroBtn');
             const oneTwoBtn = document.getElementById('oneTwoBtn');
             const seleccionarClienteBtn = document.getElementById('seleccionarClienteBtn');
@@ -249,7 +249,7 @@
             
             // Botones de navegación
             const backToMainFromCobroBtn = document.getElementById('backToMainFromCobroBtn');
-            const backToMainFromHistorialBtn = document.getElementById('backToMainFromHistorialBtn');
+            const backToMainFromCerradosBtn = document.getElementById('backToMainFromCerradosBtn');
             const volverBtn = document.getElementById('volverBtn');
             const backToMainFromOneTwoBtn = document.getElementById('backToMainFromOneTwoBtn');
             const backToMainFromApuestasBtn = document.getElementById('backToMainFromApuestasBtn');
@@ -263,7 +263,7 @@
             const tiemposSpan = document.getElementById('tiempos');
             
             // --- Contenedores de Listas ---
-            const historialLista = document.getElementById('historial-lista');
+            const historialCerradosLista = document.getElementById('historial-cerrados-lista');
             const apuestasContainer = document.getElementById('apuestas-container');
             const reporteContenido = document.getElementById('reporte-contenido');
             const cobroLista = document.getElementById('cobro-lista');
@@ -677,6 +677,46 @@
                 });
             }
 
+            function renderizarHistorialCerrados() {
+                historialCerradosLista.innerHTML = '';
+                const sorteosCerrados = sorteos.filter(s => s.cerrado);
+                if (sorteosCerrados.length === 0) {
+                    historialCerradosLista.innerHTML = '<p class="text-center text-slate-500">No hay sorteos cerrados.</p>';
+                    return;
+                }
+                sorteosCerrados.forEach((sorteo) => {
+                    const originalIndex = sorteos.indexOf(sorteo);
+                    const item = document.createElement('div');
+                    item.className = 'p-4 rounded-lg shadow-md flex items-center justify-between bg-white';
+                    item.innerHTML = `
+                        <div>
+                            <p class="font-bold text-slate-800">Sorteo del: ${sorteo.fecha}</p>
+                            <p class="text-sm text-red-600 font-semibold">CERRADO</p>
+                        </div>
+                        <button data-index="${originalIndex}" class="reabrir-sorteo-btn px-4 py-1.5 text-sm text-white rounded-lg bg-green-500 hover:bg-green-600 transition">Reabrir</button>`;
+                    historialCerradosLista.appendChild(item);
+                });
+
+                historialCerradosLista.querySelectorAll('.reabrir-sorteo-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const index = parseInt(e.target.dataset.index);
+                        sorteoActual = sorteos[index];
+                        if(sorteoActual.apuestas.length === 0){
+                            showMessage(`No se puede reabrir un sorteo sin apuestas.`);
+                            return;
+                        }
+                        sorteoActual.cerrado = false;
+                        guardarDatos();
+                        
+                        showMessage(`Sorteo del ${sorteoActual.fecha} ha sido reabierto.`);
+
+                        showScreen(clienteSelectContainer);
+                        apuestasLista.classList.remove('hidden');
+                        renderizarApuestas();
+                    });
+                });
+            }
+
             // --- NAVEGACIÓN Y EVENTOS PRINCIPALES ---
             
             iniciarSorteoBtn.addEventListener('click', () => {
@@ -685,7 +725,7 @@
                     showMessage('Selecciona una fecha para el sorteo.');
                     return;
                 }
-                sorteoActual = sorteos.find(s => s.fecha === fecha);
+                sorteoActual = sorteos.find(s => s.fecha === fecha && !s.cerrado);
                 if (sorteoActual) {
                     showMessage(`Sorteo del ${fecha} reabierto.`);
                 } else {
@@ -699,36 +739,10 @@
                 renderizarApuestas(); 
             });
 
-            abrirExistenteBtn.addEventListener('click', () => {
-                showScreen(historialSorteosContainer);
-                renderizarHistorialSorteos();
+            abrirCerradoBtn.addEventListener('click', () => {
+                showScreen(historialCerradosContainer);
+                renderizarHistorialCerrados();
             });
-
-            function renderizarHistorialSorteos() {
-                historialLista.innerHTML = '';
-                const sorteosAbiertos = sorteos.filter(s => !s.cerrado);
-                if (sorteosAbiertos.length === 0) {
-                    historialLista.innerHTML = '<p class="text-center text-slate-500">No hay sorteos en curso.</p>';
-                    return;
-                }
-                sorteosAbiertos.forEach((sorteo, index) => {
-                    const originalIndex = sorteos.indexOf(sorteo);
-                    const item = document.createElement('div');
-                    item.className = 'p-4 rounded-lg shadow-md flex items-center justify-between bg-white';
-                    item.innerHTML = `
-                        <p class="font-bold text-slate-800">Sorteo del: ${sorteo.fecha}</p>
-                        <button data-index="${originalIndex}" class="abrir-sorteo-btn px-4 py-1.5 text-sm text-white rounded-lg bg-blue-500 hover:bg-blue-600 transition">Abrir</button>`;
-                    historialLista.appendChild(item);
-                });
-                historialLista.querySelectorAll('.abrir-sorteo-btn').forEach(button => {
-                    button.addEventListener('click', (e) => {
-                        sorteoActual = sorteos[e.target.dataset.index];
-                        showScreen(clienteSelectContainer);
-                        apuestasLista.classList.remove('hidden');
-                        renderizarApuestas();
-                    });
-                });
-            }
 
             seleccionarClienteBtn.addEventListener('click', () => {
                 const nombreCliente = clienteInput.value.trim();
@@ -787,7 +801,7 @@
                 renderizarCobros();
             });
             
-            [backToMainFromCobroBtn, backToMainFromHistorialBtn, volverBtn, backToMainFromApuestasBtn].forEach(btn => {
+            [backToMainFromCobroBtn, backToMainFromCerradosBtn, volverBtn, backToMainFromApuestasBtn].forEach(btn => {
                 btn.addEventListener('click', () => {
                     sorteoActual = null;
                     clienteActual = null;
@@ -848,6 +862,8 @@
     </script>
 </body>
 </html>
+
+
 
 
 
